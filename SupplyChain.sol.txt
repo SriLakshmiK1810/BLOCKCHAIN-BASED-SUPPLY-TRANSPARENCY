@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract SupplyChain {
+    struct Product {
+        uint id;
+        string name;
+        string origin;
+        string quality;
+        uint price;
+        string currentStage; 
+        address owner;
+    }
+
+    uint public productCount = 0;
+    mapping(uint => Product) public products;
+
+    event ProductAdded(uint id, string name, string origin);
+    event StageUpdated(uint id, string stage, address owner);
+
+    function addProduct(string memory _name, string memory _origin, string memory _quality, uint _price) public {
+        productCount++;
+        products[productCount] = Product(productCount, _name, _origin, _quality, _price, "Farm", msg.sender);
+        emit ProductAdded(productCount, _name, _origin);
+    }
+
+    function updateStage(uint _id, string memory _stage) public {
+        Product storage product = products[_id];
+        require(product.id > 0, "Product not found");
+        product.currentStage = _stage;
+        product.owner = msg.sender;
+        emit StageUpdated(_id, _stage, msg.sender);
+    }
+
+    function getProduct(uint _id) public view returns (Product memory) {
+        return products[_id];
+    }
+}

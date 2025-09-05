@@ -1,0 +1,30 @@
+import React, { useState } from "react";
+
+function App() {
+  const [product, setProduct] = useState(null);
+
+  const fetchProduct = async (id) => {
+    const res = await fetch(`http://localhost:3000/product/${id}`);
+    const data = await res.json();
+    setProduct(data);
+  };
+
+  return (
+    <div className="p-5">
+      <h1 className="text-xl font-bold">Agri Supply Chain</h1>
+      <button onClick={() => fetchProduct(1)} className="p-2 bg-green-500 text-white rounded">
+        Get Product #1
+      </button>
+      {product && (
+        <div>
+          <h2>{product.product.name}</h2>
+          <p>Origin: {product.product.origin}</p>
+          <p>Stage: {product.product.currentStage}</p>
+          <img src={product.qr} alt="QR Code" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;

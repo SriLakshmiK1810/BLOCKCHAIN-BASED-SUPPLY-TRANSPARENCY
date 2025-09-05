@@ -1,0 +1,32 @@
+const express = require("express");
+const { ethers } = require("ethers");
+const QRCode = require("qrcode");
+
+const app = express();
+app.use(express.json());
+
+const provider = new ethers.JsonRpcProvider("http://127.0.0.1:7545"); // Ganache/Hardhat
+const privateKey = "YOUR_WALLET_PRIVATE_KEY"; 
+const wallet = new ethers.Wallet(privateKey, provider);
+
+const contractABI = require("./SupplyChainABI.json");
+const contractAddress = "DEPLOYED_CONTRACT_ADDRESS";
+const contract = new ethers.Contract(contractAddress, contractABI, wallet);
+
+// Add product
+app.post("/addProduct", async (req, res) => {
+  const { name, origin, quality, price } = req.body;
+  const tx = await contract.addProduct(name, origin, quality, price);
+  await tx.wait();
+  res.send("Product added!");
+});
+
+// Get product + QR Code
+app.get("/product/:id", async (req, res) => {
+  const product = await contract.getProduct(req.params.id);
+  const qrData = `Product: ${product.name}, Origin: ${product.origin}, Stage: ${product.currentStage}`;
+  const qr = await QRCode.toDataURL(qrData);
+  res.json({ product, qr });
+});
+
+app.listen(3000, () => console.log("Server running on port 3000"));
